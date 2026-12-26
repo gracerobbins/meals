@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meal Planning</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meals">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f3f5f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#101715" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Meal Planning</h1>
+      <p class="sub">Log what you eat each day, work out your portions, and pick easy meals built around your calorie and protein goals.</p>
+    </div>
+    <button class="gear" id="gear" type="button" aria-label="Settings">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+    </button>
+  </header>
+
+  <div class="notice" id="installNote" hidden>
+    <p><strong>Put this on your Home Screen.</strong> Tap the Share button, then Add to Home Screen. Do this before you log anything: the Home Screen app keeps its own log, separate from Safari.</p>
+    <button class="link" id="installHide" type="button">Hide</button>
+  </div>
+  <div class="notice" id="updateNote" hidden>
+    <p>A new version of the app is ready.</p>
+    <button class="link" id="updateGo" type="button">Reload</button>
+  </div>
+
+  <div class="tabs-bar">
+    <div class="tabs" role="tablist" aria-label="Section">
+      <button class="tab" role="tab" id="tab-tracker" data-view="tracker" aria-selected="true" aria-controls="viewTracker">Tracker</button>
+      <button class="tab" role="tab" id="tab-portions" data-view="portions" aria-selected="false" aria-controls="viewPortions">Portions</button>
+      <button class="tab" role="tab" id="tab-cookbook" data-view="cookbook" aria-selected="false" aria-controls="viewCookbook">Cookbook</button>
+    </div>
+  </div>
+
+  <!-- Tracker -->
+  <section id="viewTracker" role="tabpanel" aria-labelledby="tab-tracker">
+    <div class="tracker">
+      <div class="daybar">
+        <button class="step" id="prev" type="button" aria-label="Previous day">&#8249;</button>
+        <div class="title">
+          <h2 id="dayTitle">Today</h2>
+          <div class="dsub" id="daySub"></div>
+        </div>
+        <button class="step" id="next" type="button" aria-label="Next day">&#8250;</button>
+      </div>
+
+      <section class="totals" aria-label="Totals for the day">
+        <div class="label">Total for the day</div>
+        <div class="trow cal"><span class="name">Calories</span><span class="vals"><span class="val" id="totCal">0</span><span class="rem" id="remCal"></span></span></div>
+        <div class="trow pro"><span class="name">Protein</span><span class="vals"><span class="val"><span id="totPro">0</span><span class="unit">g</span></span><span class="rem" id="remPro"></span></span></div>
+      </section>
+
+      <form class="wbar" id="wForm" autocomplete="off" novalidate>
+        <label for="fW">Weight (lb)</label>
+        <input id="fW" class="num" type="text" inputmode="decimal" placeholder="0.0">
+        <button class="add" id="wBtn" type="submit">Save</button>
+        <span class="hint ok" id="wHint" role="status"></span>
+      </form>
+
+      <form class="panel" id="addForm" autocomplete="off" novalidate>
+        <h2>Add an item</h2>
+        <label for="fName">Item (optional)
+          <input id="fName" type="text" placeholder="Greek yogurt" maxlength="80">
+        </label>
+        <div class="grid2">
+          <label for="fCal">Calories
+            <input id="fCal" class="num" type="text" inputmode="decimal" placeholder="150">
+          </label>
+          <label for="fPro">Protein (g)
+            <input id="fPro" class="num" type="text" inputmode="decimal" placeholder="15">
+          </label>
+        </div>
+        <p class="hint" id="hint" role="status"></p>
+        <button class="add" type="submit">Add to day</button>
+      </form>
+
+      <section>
+        <div class="section-head"><h2>Eaten this day</h2><span class="note">Tap an item to edit</span></div>
+        <ul class="list" id="todayList"></ul>
+      </section>
+
+      <section>
+        <div class="section-head"><h2>Add from the last 14 days</h2><span class="note">Tap + to add</span></div>
+        <ul class="list history" id="history"></ul>
+      </section>
+
+      <div id="recipeSections"></div>
+
+      <div class="status" id="trStatus" role="status"></div>
+    </div>
+  </section>
+
+  <!-- Portions -->
+  <section id="viewPortions" role="tabpanel" aria-labelledby="tab-portions" hidden>
+    <div class="tracker">
+      <form class="panel" id="ptForm" autocomplete="off" novalidate>
+        <h2>Target for this meal</h2>
+        <div class="grid2">
+          <label for="ptCal">Calories
+            <input id="ptCal" class="num" type="text" inputmode="decimal" placeholder="500" enterkeyhint="done">
+          </label>
+          <label for="ptPro">Protein (g)
+            <input id="ptPro" class="num" type="text" inputmode="decimal" placeholder="35" enterkeyhint="done">
+          </label>
+        </div>
+        <button class="link" id="ptLeft" type="button"></button>
+      </form>
+
+      <section class="panel">
+        <h2>What do you have?</h2>
+        <form id="fdForm" autocomplete="off" novalidate>
+          <input id="fdSearch" type="search" placeholder="Salmon, broccoli, white rice" aria-label="Search foods" enterkeyhint="done" autocapitalize="none" autocorrect="off" spellcheck="false">
+        </form>
+        <ul class="results" id="fdResults" hidden></ul>
+        <div class="chips tight" id="fdChips"></div>
+        <button class="link" id="cfOpen" type="button">Add a food that isn’t listed</button>
+        <form class="editform" id="cfForm" autocomplete="off" novalidate hidden>
+          <label for="cfName">Food
+            <input id="cfName" type="text" maxlength="60" placeholder="Chicken sausage">
+          </label>
+          <label for="cfPer">Serving size in grams (leave blank to count servings)
+            <input id="cfPer" class="num" type="text" inputmode="decimal" placeholder="85">
+          </label>
+          <p class="sub small">Per serving, from the label:</p>
+          <div class="grid2">
+            <label for="cfCal">Calories <input id="cfCal" class="num" type="text" inputmode="decimal" placeholder="140"></label>
+            <label for="cfPro">Protein (g) <input id="cfPro" class="num" type="text" inputmode="decimal" placeholder="13"></label>
+            <label for="cfCarb">Carbs (g) <input id="cfCarb" class="num" type="text" inputmode="decimal" placeholder="2"></label>
+            <label for="cfFat">Fat (g) <input id="cfFat" class="num" type="text" inputmode="decimal" placeholder="8"></label>
+          </div>
+          <p class="hint" id="cfHint" role="status"></p>
+          <div class="editbtns"><button class="add" type="submit">Save food</button><button class="cancel" type="button" id="cfCancel">Cancel</button></div>
+        </form>
+      </section>
+
+      <div id="plate">
+        <div class="ptotals" id="ptTotals" aria-label="Totals for this meal">
+          <div class="pt cal"><span class="k">Calories</span><span class="v" id="pvCal">0</span><span class="d" id="pdCal"></span></div>
+          <div class="pt pro"><span class="k">Protein</span><span class="v"><span id="pvPro">0</span><i>g</i></span><span class="d" id="pdPro"></span></div>
+          <div class="pt"><span class="k">Carbs</span><span class="v"><span id="pvCarb">0</span><i>g</i></span><span class="d" id="pdCarb"></span></div>
+          <div class="pt"><span class="k">Fat</span><span class="v"><span id="pvFat">0</span><i>g</i></span><span class="d" id="pdFat"></span></div>
+        </div>
+        <p class="cb-note" id="ptMsg" role="status"></p>
+        <div class="section-head"><h2>How much of each</h2><button class="link" id="ptClear" type="button">Clear foods</button></div>
+        <ul class="list" id="ptList"></ul>
+        <div class="editbtns" id="ptAdjust" hidden>
+          <button class="cancel" type="button" id="ptRebalance">Rebalance the rest</button>
+          <button class="cancel" type="button" id="ptReset">Use suggested</button>
+        </div>
+        <button class="add wide" type="button" id="ptLog">Add to today</button>
+      </div>
+      <div class="done" id="ptDone" role="status" hidden><span id="ptDoneText"></span><button class="link" id="ptUndo" type="button">Undo</button></div>
+    </div>
+  </section>
+
+  <!-- Cookbook -->
+  <section id="viewCookbook" class="cookbook" role="tabpanel" aria-labelledby="tab-cookbook" hidden>
+    <div class="meal-tabs" id="mealTabs" role="tablist" aria-label="Meal"></div>
+    <div id="cbContent"></div>
+  </section>
+
+  <!-- Settings -->
+  <section id="viewSettings" aria-label="Settings" hidden>
+    <div class="tracker">
+      <form class="panel" id="goalForm" autocomplete="off" novalidate>
+        <h2>Daily goals</h2>
+        <div class="grid2">
+          <label for="gCal">Calories <input id="gCal" class="num" type="text" inputmode="decimal"></label>
+          <label for="gPro">Protein (g) <input id="gPro" class="num" type="text" inputmode="decimal"></label>
+        </div>
+        <button class="add" type="submit">Save goals</button>
+        <p class="hint ok" id="gHint" role="status"></p>
+      </form>
+
+      <section class="panel">
+        <h2>Backup</h2>
+        <p class="sub">Your log, weigh-ins and foods are stored only on this phone. Save a backup now and then to iCloud Drive or Files.</p>
+        <div class="editbtns">
+          <button class="add" type="button" id="bkSave">Save a backup</button>
+          <button class="cancel" type="button" id="bkOpen">Load a backup</button>
+        </div>
+        <input id="bkFile" type="file" accept=".json,application/json" hidden>
+        <p class="hint ok" id="bkHint" role="status"></p>
+        <p class="sub small">Loading a backup adds what’s missing. It never removes or changes anything already here.</p>
+      </section>
+
+      <section>
+        <div class="section-head"><h2>Foods you added</h2></div>
+        <ul class="list" id="cfList"></ul>
+      </section>
+
+      <p class="sub small">Built-in food values come from USDA FoodData Central (SR Legacy), via the TempoLife food dataset, CC-BY-4.0. Foods that also appear in your Cookbook use the Cookbook’s calories and protein.</p>
+    </div>
+  </section>
+
+  <footer>Calories and protein are approximate and vary by brand. Amounts are in grams unless the item is a whole item.</footer>
+</div>
+
+<script src="foods.js"></script>
+<script src="recipes.js"></script>
+<script src="solver.js"></script>
+<script src="app.js"></script>
+<script src="portions.js"></script>
+</body>
+</html>
