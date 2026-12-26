@@ -216,14 +216,34 @@
 
   function renderChips() {
     var ids = recent.concat(STARTERS).filter(function (id, i, l) { return byId[id] && !onPlate(id) && l.indexOf(id) === i; }).slice(0, 8);
-    var host = $("fdChips");
+    [$("fdChips"), $("fdQuick")].forEach(function (host) {
+      host.textContent = "";
+      ids.forEach(function (id) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "chip"; b.textContent = "+ " + shortName(byId[id]);
+        b.addEventListener("click", function () { add([byId[id]]); });
+        host.appendChild(b);
+      });
+    });
+    renderPicked();
+  }
+
+  /* what's already on the plate, shown under the search field; tap to take one off */
+  function renderPicked() {
+    var host = $("fdPicked");
     host.textContent = "";
-    ids.forEach(function (id) {
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "chip"; b.textContent = "+ " + shortName(byId[id]);
-      b.addEventListener("click", function () { add([byId[id]]); });
+    host.hidden = !plate.items.length;
+    plate.items.slice().reverse().forEach(function (x) {
+      var b = document.createElement("button"), n = shortName(byId[x.id]);
+      b.type = "button"; b.textContent = n + " ×";
+      b.setAttribute("aria-label", "Remove " + n);
+      b.addEventListener("click", function () {
+        plate.items = plate.items.filter(function (y) { return y !== x; });
+        resuggest(); renderResults();
+      });
       host.appendChild(b);
     });
+    host.scrollLeft = 0;
   }
 
   function renderResults(missed) {
@@ -231,7 +251,7 @@
     var ul = $("fdResults");
     ul.textContent = "";
     var hits = text ? search(text) : [];
-    var open = hits.filter(function (f) { return !onPlate(f.id); }).slice(0, 6);
+    var open = hits.filter(function (f) { return !onPlate(f.id); }).slice(0, 20);
     open.forEach(function (f) {
       var li = document.createElement("li"), b = document.createElement("button");
       var nm = document.createElement("span"), per = document.createElement("span");
@@ -240,7 +260,7 @@
       per.className = "per";
       per.textContent = trim1(f.cal) + " cal / " + (f.unit === "g" ? trim1(f.per) + " g" : f.unit);
       b.appendChild(nm); b.appendChild(per);
-      b.addEventListener("click", function () { $("fdSearch").value = ""; add([f]); renderResults(); $("fdSearch").focus(); });
+      b.addEventListener("click", function () { $("fdSearch").value = ""; add([f]); renderResults(); $("fdSearch").focus({ preventScroll: true }); });
       li.appendChild(b); ul.appendChild(li);
     });
     var none = missed && missed.length ? missed : text && !hits.length ? [text] : [];
@@ -249,16 +269,17 @@
       li.className = "none";
       li.textContent = "“" + name + "” isn’t in the list.";
       b.type = "button"; b.textContent = "Add it from its label";
-      b.addEventListener("click", function () { $("fdSearch").value = ""; renderResults(); openCustom({ name: name.charAt(0).toUpperCase() + name.slice(1) }); });
+      b.addEventListener("click", function () { closeSearch(); openCustom({ name: name.charAt(0).toUpperCase() + name.slice(1) }); });
       li.appendChild(b); ul.appendChild(li);
     });
     if (text && hits.length && !open.length) {
       var li2 = document.createElement("li");
-      li2.className = "none"; li2.textContent = "Already in your list below.";
+      li2.className = "none"; li2.textContent = "Already added.";
       ul.appendChild(li2);
     }
     ul.hidden = !ul.childNodes.length;
-    $("fdChips").hidden = !!text;
+    $("fdQuick").hidden = !!text || !ul.hidden;
+    $("fdList").scrollTop = 0;
   }
 
   function takeParts(parts) {
@@ -279,15 +300,55 @@
     }
     renderResults(missed);
   });
-  $("fdForm").addEventListener("submit", function (e) {
-    e.preventDefault();
+  /* add whatever is typed; returns false if some of it isn't a known food */
+  function commit() {
     var v = $("fdSearch").value.trim();
-    if (!v) { $("fdSearch").blur(); return; }
-    var missed = takeParts(search(v).length ? [v] : v.split(/\s*(?:&|\+|\band\b|\bwith\b)\s*/i));
+    var missed = v ? takeParts(search(v).length ? [v] : v.split(/\s*(?:&|\+|\band\b|\bwith\b)\s*/i)) : [];
     $("fdSearch").value = "";
     renderResults(missed);
-    if (!missed.length && plate.items.length) { $("fdSearch").blur(); $("plate").scrollIntoView({ block: "start" }); }
+    return !missed.length;
+  }
+  $("fdForm").addEventListener("submit", function (e) {   // Return adds and stays; Return on an empty field closes
+    e.preventDefault();
+    if (!$("fdSearch").value.trim()) closeSearch(true); else commit();
   });
+
+  /* Opening the search swaps the page for a short, fixed-height screen. iOS then has nothing to
+     scroll, so the field stays put and the list gets exactly the space above the keyboard. */
+  var sheet = $("fdSheet"), view = window.visualViewport, pageY = 0;
+  function fit() {
+    if (sheet.hidden) return;
+    document.documentElement.style.setProperty("--sheet-h", Math.round(view ? view.height : window.innerHeight) + "px");
+    if (window.scrollY) window.scrollTo(0, 0);
+  }
+  function openSearch() {
+    pageY = window.scrollY;
+    document.body.classList.add("searching");
+    sheet.hidden = false;
+    $("fdSearch").value = "";
+    renderResults(); fit();
+    $("fdSearch").focus({ preventScroll: true });   // must run inside the tap, or iOS won't open the keyboard
+  }
+  function closeSearch(toPlate) {
+    $("fdSearch").blur();
+    sheet.hidden = true;
+    document.body.classList.remove("searching");
+    window.scrollTo(0, pageY);
+    if (toPlate && plate.items.length) $("plate").scrollIntoView({ block: "start" });
+  }
+  $("fdOpen").addEventListener("click", openSearch);
+  $("fdDone").addEventListener("click", function () { if (commit()) closeSearch(true); });
+  sheet.addEventListener("keydown", function (e) { if (e.key === "Escape") closeSearch(); });
+  /* tapping a suggestion must not take focus off the field, or the keyboard would close and reopen */
+  sheet.addEventListener("mousedown", function (e) { if (e.target !== $("fdSearch")) e.preventDefault(); });
+  /* only the list and the row of added foods may be dragged */
+  sheet.addEventListener("touchmove", function (e) {
+    var list = e.target.closest(".sheet-list");
+    if (e.target.closest(".picked") || (list && list.scrollHeight > list.clientHeight)) return;
+    e.preventDefault();
+  }, { passive: false });
+  if (view) { view.addEventListener("resize", fit); view.addEventListener("scroll", fit); }
+  window.addEventListener("resize", fit);
 
   /* foods from a label */
   var editing = null;

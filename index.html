@@ -121,10 +121,7 @@
 
       <section class="panel">
         <h2>What do you have?</h2>
-        <form id="fdForm" autocomplete="off" novalidate>
-          <input id="fdSearch" type="search" placeholder="Salmon, broccoli, white rice" aria-label="Search foods" enterkeyhint="done" autocapitalize="none" autocorrect="off" spellcheck="false">
-        </form>
-        <ul class="results" id="fdResults" hidden></ul>
+        <button class="fakefield" id="fdOpen" type="button" aria-haspopup="dialog">Search, or list what you have</button>
         <div class="chips tight" id="fdChips"></div>
         <button class="link" id="cfOpen" type="button">Add a food that isn’t listed</button>
         <form class="editform" id="cfForm" autocomplete="off" novalidate hidden>
@@ -207,6 +204,19 @@
   </section>
 
   <footer>Calories and protein are approximate and vary by brand. Amounts are in grams unless the item is a whole item.</footer>
+</div>
+
+<!-- Food search. It replaces the page while open, so nothing behind it can scroll when the keyboard is up. -->
+<div class="sheet" id="fdSheet" role="dialog" aria-label="Add foods" hidden>
+  <form class="sheet-top" id="fdForm" autocomplete="off" novalidate>
+    <input id="fdSearch" type="search" placeholder="Salmon, broccoli, white rice" aria-label="Search foods" enterkeyhint="next" autocapitalize="none" autocorrect="off" spellcheck="false">
+    <button class="link" id="fdDone" type="button">Done</button>
+  </form>
+  <div class="picked" id="fdPicked" aria-label="Foods you’ve added" hidden></div>
+  <div class="sheet-list" id="fdList">
+    <ul class="results" id="fdResults"></ul>
+    <div class="chips tight wrapping" id="fdQuick"></div>
+  </div>
 </div>
 
 <script src="foods.js"></script>
