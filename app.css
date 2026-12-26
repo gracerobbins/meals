@@ -129,6 +129,17 @@ input::placeholder { color: var(--muted); opacity: 0.7; }
 .wbar .hint { flex: 1 1 100%; min-height: 0; font-size: 0.8125rem; }
 .wbar .add.saved { background: var(--accent-soft); color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 
+/* photo estimate */
+#phTake { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.shot { position: relative; height: 180px; border-radius: var(--r-m); overflow: hidden; background: var(--bg); }
+.shot img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shot.busy::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%) 150% 0 / 250% 100% no-repeat; }
+.found { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-s); }
+.found .row { padding: 6px 4px 6px 14px; }
+#phResult > label:last-of-type { padding-top: 14px; border-top: 1px solid var(--line); margin-top: 4px; }
+.secret { -webkit-text-security: disc; }
+.sub a { color: var(--accent); font-weight: 600; }
+
 /* lists */
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .section-head h2 { font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.01em; }
@@ -271,4 +282,6 @@ body.searching { padding-block: var(--safe-top) 0; }
   .add:active, .cancel:active, .step:active, .icon-btn:active, .pill:active, .chip:active { opacity: 0.85; scale: 0.96; }
   .ring .fill { transition: stroke-dashoffset 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
   .pt .bar span { transition: width 0.3s; }
+  .shot.busy::after { animation: sweep 1.6s linear infinite; }
+  @keyframes sweep { to { background-position: -50% 0; } }
 }

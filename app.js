@@ -579,6 +579,7 @@ window.App = (function () {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js").then(function (reg) {
         if (reg.active) reg.active.postMessage("refresh");
+        reg.update().catch(function () {});   // a new sw.js brings new files; get them for offline use now, not whenever the browser checks
       }).catch(function () {});
     });
     /* iPhones resume a Home Screen app instead of launching it, so look for a new version then too */

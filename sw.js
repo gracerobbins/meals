@@ -1,9 +1,9 @@
 /* Keeps a full copy of the app on the phone so it opens instantly and works offline.
    Each time the app opens online, it checks every file and swaps in the new set only if all of them arrived. */
 var PREFIX = "meal-planning-";
-var CACHE = PREFIX + "v1";   // bump only when the FILES list changes
+var CACHE = PREFIX + "v2";   // bump only when the FILES list changes
 var FILES = [
-  "./", "app.css", "foods.js", "recipes.js", "solver.js", "app.js", "portions.js", "manifest.webmanifest",
+  "./", "app.css", "foods.js", "recipes.js", "solver.js", "app.js", "portions.js", "photo.js", "manifest.webmanifest",
   "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png",
   "fonts/bricolage-grotesque-latin-wght-normal.woff2",
   "fonts/ibm-plex-sans-latin-400-normal.woff2", "fonts/ibm-plex-sans-latin-500-normal.woff2", "fonts/ibm-plex-sans-latin-600-normal.woff2",

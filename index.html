@@ -93,8 +93,52 @@ try { setTheme(JSON.parse(localStorage.getItem("theme-v1"))); } catch (e) {}
         <span class="hint ok" id="wHint" role="status"></span>
       </form>
 
+      <section class="panel" id="photo">
+        <h2>Estimate from a photo</h2>
+        <p class="sub" id="phIntro">Claude looks at your food and works out the calories and macros. You can fix anything before it’s added.</p>
+        <div class="shot" id="phShot" hidden><img id="phImg" alt="Your photo"></div>
+        <p class="hint ok" id="phMsg" role="status"></p>
+        <div class="editbtns" id="phStart">
+          <button class="add" type="button" id="phTake"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3.5l1.5-2.5h6L16.5 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>Take a photo</button>
+          <button class="cancel" type="button" id="phPick">Choose a photo</button>
+        </div>
+        <input id="phCam" type="file" accept="image/*" capture="environment" hidden>
+        <input id="phLib" type="file" accept="image/*" hidden>
+        <div class="editbtns" id="phBusy" hidden><button class="cancel" type="button" id="phCancel">Cancel</button></div>
+        <div class="editbtns" id="phFailed" hidden>
+          <button class="add" type="button" id="phSettings">Open Settings</button>
+          <button class="add" type="button" id="phRetry">Try again</button>
+          <button class="cancel" type="button" id="phClose">Close</button>
+        </div>
+        <form class="editform" id="phResult" autocomplete="off" novalidate hidden>
+          <ul class="found" id="phItems"></ul>
+          <label for="phName">Item
+            <input id="phName" type="text" maxlength="80">
+          </label>
+          <div class="grid2">
+          <label for="phCal">Calories
+            <input id="phCal" class="num" type="text" inputmode="decimal">
+          </label>
+          <label for="phPro">Protein (g)
+            <input id="phPro" class="num" type="text" inputmode="decimal">
+          </label>
+          <label for="phCarb">Carbs (g)
+            <input id="phCarb" class="num" type="text" inputmode="decimal">
+          </label>
+          <label for="phFat">Fat (g)
+            <input id="phFat" class="num" type="text" inputmode="decimal">
+          </label>
+          </div>
+          <div class="editbtns"><button class="add" type="submit">Add to day</button><button class="cancel" type="button" id="phDiscard">Discard</button></div>
+          <label for="phDetail">Something the photo doesn’t show?
+            <input id="phDetail" type="text" maxlength="200" placeholder="Cooked in butter, ate half" enterkeyhint="go">
+          </label>
+          <button class="cancel" type="button" id="phAgain">Estimate again</button>
+        </form>
+      </section>
+
       <form class="panel" id="addForm" autocomplete="off" novalidate>
-        <h2>Add an item</h2>
+        <h2>Add an item by hand</h2>
         <label for="fName">Item (optional)
           <input id="fName" type="text" placeholder="Greek yogurt" maxlength="80">
         </label>
@@ -214,6 +258,17 @@ try { setTheme(JSON.parse(localStorage.getItem("theme-v1"))); } catch (e) {}
         <p class="hint ok" id="gHint" role="status"></p>
       </form>
 
+      <form class="panel" id="keyForm" autocomplete="off" novalidate>
+        <h2>Photo estimates</h2>
+        <p class="sub">Photos are read by Claude, an AI from Anthropic. That needs your own Claude API key, and Anthropic bills you for each photo, usually a few cents.</p>
+        <label for="kKey">Claude API key
+          <input id="kKey" class="secret" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        </label>
+        <div class="editbtns"><button class="add" type="submit" id="kSave">Save key</button><button class="cancel" type="button" id="kRemove" hidden>Remove key</button></div>
+        <p class="hint ok" id="kHint" role="status"></p>
+        <p class="sub small">Create a key in the <a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">Claude Console</a>, and set a low monthly spending limit there. The key stays on this phone and is left out of backups. Each photo is sent to Anthropic without its location, and this app doesn’t keep it.</p>
+      </form>
+
       <section class="panel">
         <h2>Backup</h2>
         <p class="sub">Your log, weigh-ins and foods are stored only on this phone. Save a backup now and then to iCloud Drive or Files.</p>
@@ -256,5 +311,6 @@ try { setTheme(JSON.parse(localStorage.getItem("theme-v1"))); } catch (e) {}
 <script src="solver.js"></script>
 <script src="app.js"></script>
 <script src="portions.js"></script>
+<script src="photo.js"></script>
 </body>
 </html>
