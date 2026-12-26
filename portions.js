@@ -42,9 +42,18 @@
       cal: p.cal != null ? num(p.cal) : 500,
       pro: p.pro != null ? num(p.pro) : 35,
       items: (Array.isArray(p.items) ? p.items : []).filter(function (x) { return x && byId[x.id]; })
-        .map(function (x) { return { id: x.id, amt: num(x.amt), sug: num(x.sug), set: !!x.set }; })
+        .map(function (x) { return { id: x.id, amt: num(x.amt), sug: num(x.sug), set: !!x.set, color: x.color }; })
     };
+    plate.items.forEach(giveColor);
     recent = (Array.isArray(p.recent) ? p.recent : []).filter(function (id) { return byId[id]; });
+  }
+  /* a food keeps its colour while it's on the plate; the sixth and later share a neutral one */
+  var COLORS = 5;
+  function giveColor(x) {
+    var free = function (c) { return !plate.items.some(function (y) { return y !== x && y.color === c; }); };
+    if (Number.isInteger(x.color) && x.color >= 0 && x.color < COLORS && free(x.color)) return;
+    x.color = 0;
+    while (x.color < COLORS && !free(x.color)) x.color++;
   }
   function save() { App.write(App.KEYS.plate, { cal: plate.cal, pro: plate.pro, items: plate.items, recent: recent }); }
   var target = function () { return { cal: plate.cal, pro: plate.pro }; };
@@ -125,6 +134,9 @@
     $("pdCarb").textContent = share(t.carb * 4);
     $("pdFat").textContent = share(t.fat * 9);
     $("ptMsg").textContent = message(t);
+    drawBar($("pbCal"), t.cal, g.cal);
+    drawBar($("pbPro"), t.pro, g.pro);
+    drawPlate(t.cal);
     $("ptLog").disabled = !(t.cal > 0 || t.pro > 0);
 
     var anySet = plate.items.some(function (x) { return x.set; });
@@ -135,6 +147,30 @@
     }
     $("ptAdjust").hidden = !anySet;
     $("ptRebalance").hidden = !canFix;
+  }
+
+  function drawBar(el, value, goal) {
+    el.classList.toggle("none", !goal);
+    el.firstChild.style.width = goal ? Math.min(value / goal, 1) * 100 + "%" : 0;
+  }
+
+  /* slices run clockwise from the top, in the same order as the rows below */
+  function drawPlate(cal) {
+    var from = 0, said = [], rows = $("ptList").children;
+    var at = function (p) { var a = p * 2 * Math.PI; return (60 + 44 * Math.sin(a)).toFixed(2) + " " + (60 - 44 * Math.cos(a)).toFixed(2); };
+    var slices = plate.items.map(function (x, i) {
+      var part = cal ? Solver.nutrition(byId[x.id], x.amt).cal / cal : 0, to = from + part;
+      var pct = part > 0 && part < 0.005 ? "<1%" : Math.round(part * 100) + "%";
+      var cls = 'class="slice f' + x.color + '"';
+      var svg = part > 0.999 ? "<circle " + cls + ' cx="60" cy="60" r="44"/>'
+        : part > 0.001 ? "<path " + cls + ' d="M60 60L' + at(from) + "A44 44 0 " + (part > 0.5 ? 1 : 0) + " 1 " + at(to) + 'Z"/>' : "";
+      rows[i].querySelector(".pct").textContent = pct;
+      said.push(shortName(byId[x.id]) + " " + pct);
+      from = to;
+      return svg;
+    });
+    $("ptPlate").innerHTML = '<circle class="rim" cx="60" cy="60" r="60"/><circle class="well" cx="60" cy="60" r="50"/>' + slices.join("");
+    $("ptPlate").setAttribute("aria-label", "Share of calories: " + said.join(", "));
   }
 
   function renderList() {
@@ -149,9 +185,9 @@
     var f = byId[x.id];
     var step = Solver.limits(f).step;
     var li = document.createElement("li");
-    li.className = "food";
+    li.className = "food f" + x.color;
     li.innerHTML =
-      '<div class="top"><div class="text"><div class="nm"></div><div class="meta"></div></div>' +
+      '<div class="top"><div class="text"><div class="nm"></div><div class="meta"></div></div><span class="pct"></span>' +
       '<button class="icon-btn" type="button" data-a="remove">×</button></div>' +
       '<div class="ctl"><div class="stepper"><button type="button" data-a="less">−</button>' +
       '<label><input class="num" type="text" inputmode="decimal" enterkeyhint="done"><span></span></label>' +
@@ -208,7 +244,7 @@
   function onPlate(id) { return plate.items.some(function (x) { return x.id === id; }); }
   function add(list) {
     list.forEach(function (f) {
-      if (!onPlate(f.id)) plate.items.push({ id: f.id, amt: 0, sug: 0, set: false });
+      if (!onPlate(f.id)) { plate.items.push({ id: f.id, amt: 0, sug: 0, set: false }); giveColor(plate.items[plate.items.length - 1]); }
       recent = [f.id].concat(recent.filter(function (id) { return id !== f.id; })).slice(0, 16);
     });
     resuggest();

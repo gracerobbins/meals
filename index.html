@@ -29,7 +29,7 @@ try { setTheme(JSON.parse(localStorage.getItem("theme-v1"))); } catch (e) {}
 <div class="wrap">
   <header>
     <div>
-      <h1>Meal Planning</h1>
+      <h1><img src="icons/icon-192.png" alt="" width="38" height="38">Meal Planning</h1>
       <p class="sub">Log what you eat each day, work out your portions, and pick easy meals built around your calorie and protein goals.</p>
     </div>
     <div class="tools">
@@ -74,8 +74,16 @@ try { setTheme(JSON.parse(localStorage.getItem("theme-v1"))); } catch (e) {}
 
       <section class="totals" aria-label="Totals for the day">
         <div class="label">Total for the day</div>
-        <div class="trow cal"><span class="name">Calories</span><span class="vals"><span class="val" id="totCal">0</span><span class="rem" id="remCal"></span></span></div>
-        <div class="trow pro"><span class="name">Protein</span><span class="vals"><span class="val"><span id="totPro">0</span><span class="unit">g</span></span><span class="rem" id="remPro"></span></span></div>
+        <div class="rings">
+          <div class="goal cal">
+            <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="fill" id="ringCal" cx="60" cy="60" r="54" pathLength="100"/></svg><span class="val" id="totCal">0</span><span class="of" id="ofCal"></span></div>
+            <span class="name">Calories</span><span class="rem" id="remCal"></span>
+          </div>
+          <div class="goal pro">
+            <div class="ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54"/><circle class="fill" id="ringPro" cx="60" cy="60" r="54" pathLength="100"/></svg><span class="val"><span id="totPro">0</span><span class="unit">g</span></span><span class="of" id="ofPro"></span></div>
+            <span class="name">Protein</span><span class="rem" id="remPro"></span>
+          </div>
+        </div>
       </section>
 
       <form class="wbar" id="wForm" autocomplete="off" novalidate>
@@ -142,7 +150,7 @@ try { setTheme(JSON.parse(localStorage.getItem("theme-v1"))); } catch (e) {}
 
       <section class="panel">
         <h2>What do you have?</h2>
-        <button class="fakefield" id="fdOpen" type="button" aria-haspopup="dialog">Search, or list what you have</button>
+        <button class="fakefield" id="fdOpen" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>Search, or list what you have</button>
         <div class="chips tight" id="fdChips"></div>
         <button class="link" id="cfOpen" type="button">Add a food that isn’t listed</button>
         <form class="editform" id="cfForm" autocomplete="off" novalidate hidden>
@@ -166,12 +174,15 @@ try { setTheme(JSON.parse(localStorage.getItem("theme-v1"))); } catch (e) {}
 
       <div id="plate">
         <div class="ptotals" id="ptTotals" aria-label="Totals for this meal">
-          <div class="pt cal"><span class="k">Calories</span><span class="v" id="pvCal">0</span><span class="d" id="pdCal"></span></div>
-          <div class="pt pro"><span class="k">Protein</span><span class="v"><span id="pvPro">0</span><i>g</i></span><span class="d" id="pdPro"></span></div>
-          <div class="pt"><span class="k">Carbs</span><span class="v"><span id="pvCarb">0</span><i>g</i></span><span class="d" id="pdCarb"></span></div>
-          <div class="pt"><span class="k">Fat</span><span class="v"><span id="pvFat">0</span><i>g</i></span><span class="d" id="pdFat"></span></div>
+          <div class="pt cal"><span class="k">Calories</span><span class="v" id="pvCal">0</span><span class="bar" id="pbCal"><span></span></span><span class="d" id="pdCal"></span></div>
+          <div class="pt pro"><span class="k">Protein</span><span class="v"><span id="pvPro">0</span><i>g</i></span><span class="bar" id="pbPro"><span></span></span><span class="d" id="pdPro"></span></div>
+          <div class="pt"><span class="k">Carbs</span><span class="v"><span id="pvCarb">0</span><i>g</i></span><span class="bar none"></span><span class="d" id="pdCarb"></span></div>
+          <div class="pt"><span class="k">Fat</span><span class="v"><span id="pvFat">0</span><i>g</i></span><span class="bar none"></span><span class="d" id="pdFat"></span></div>
         </div>
-        <p class="cb-note" id="ptMsg" role="status"></p>
+        <div class="served">
+          <figure><svg id="ptPlate" viewBox="0 0 120 120" role="img"></svg>Share of calories</figure>
+          <p id="ptMsg" role="status"></p>
+        </div>
         <div class="section-head"><h2>How much of each</h2><button class="link" id="ptClear" type="button">Clear foods</button></div>
         <ul class="list" id="ptList"></ul>
         <div class="editbtns" id="ptAdjust" hidden>

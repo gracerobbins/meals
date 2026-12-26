@@ -207,7 +207,7 @@ window.App = (function () {
     });
     q("eCancel").addEventListener("click", function () { editingId = null; render(); });
     f.addEventListener("keydown", function (ev) { if (ev.key === "Escape") { editingId = null; render(); } });
-    setTimeout(function () { q("eName").focus(); }, 0);
+    setTimeout(function () { if (!f.contains(document.activeElement)) q("eName").focus(); }, 0);   // unless a field was already tapped
     return li;
   }
 
@@ -243,6 +243,12 @@ window.App = (function () {
     return (days[date] || []).reduce(function (t, it) { t.cal += it.cal; t.pro += it.pro; return t; }, { cal: 0, pro: 0 });
   }
 
+  function drawRing(el, value, goal) {
+    var p = goal ? Math.min(value / goal, 1) : 0;
+    el.style.strokeDashoffset = 100 - p * 100;
+    el.style.opacity = p ? 1 : 0;   // or its round end would show as a dot at zero
+  }
+
   function render() {
     var t = todayStr();
     $("dayTitle").textContent = dayLabel(sel);
@@ -254,6 +260,10 @@ window.App = (function () {
     var s = sum(sel);
     $("totCal").textContent = Math.round(s.cal).toLocaleString();
     $("totPro").textContent = trim1(s.pro);
+    $("ofCal").textContent = "of " + Math.round(goals.cal).toLocaleString();
+    $("ofPro").textContent = "of " + trim1(goals.pro) + " g";
+    drawRing($("ringCal"), s.cal, goals.cal);
+    drawRing($("ringPro"), s.pro, goals.pro);
     $("remCal").textContent = Math.round(goals.cal - s.cal).toLocaleString() + " cal remaining";
     $("remPro").textContent = trim1(goals.pro - s.pro) + " g remaining";
     $("remCal").classList.toggle("over", s.cal > goals.cal);
