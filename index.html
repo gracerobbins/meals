@@ -32,7 +32,7 @@
     <p><strong>Put this on your Home Screen.</strong> Tap the Share button, then Add to Home Screen. Do this before you log anything: the Home Screen app keeps its own log, separate from Safari.</p>
     <button class="link" id="installHide" type="button">Hide</button>
   </div>
-  <div class="notice" id="updateNote" hidden>
+  <div class="notice update" id="updateNote" role="status" hidden>
     <p>A new version of the app is ready.</p>
     <button class="link" id="updateGo" type="button">Reload</button>
   </div>
@@ -81,6 +81,12 @@
           </label>
           <label for="fPro">Protein (g)
             <input id="fPro" class="num" type="text" inputmode="decimal" placeholder="15">
+          </label>
+          <label for="fCarb">Carbs (g)
+            <input id="fCarb" class="num" type="text" inputmode="decimal" placeholder="Optional">
+          </label>
+          <label for="fFat">Fat (g)
+            <input id="fFat" class="num" type="text" inputmode="decimal" placeholder="Optional">
           </label>
         </div>
         <p class="hint" id="hint" role="status"></p>

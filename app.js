@@ -17,6 +17,7 @@ window.App = (function () {
     try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) {}
     return "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   };
+  var optional = function (v) { return String(v).trim() === "" ? null : num(v); };   // blank is "not given", 0 is 0
   var isObj = function (v) { return v && typeof v === "object" && !Array.isArray(v); };
 
   /* ---------- storage ---------- */
@@ -33,7 +34,8 @@ window.App = (function () {
     if (!isObj(x)) return null;
     var it = { id: String(x.id || newId()), name: String(x.name || "").slice(0, 80), cal: num(x.cal), pro: num(x.pro) };
     if (!it.cal && !it.pro) return null;
-    if (x.carb != null && x.fat != null) { it.carb = num(x.carb); it.fat = num(x.fat); }
+    if (x.carb != null) it.carb = num(x.carb);   // carbs and fat are optional, each on its own
+    if (x.fat != null) it.fat = num(x.fat);
     return it;
   }
   function cleanDays(v) {
@@ -121,7 +123,8 @@ window.App = (function () {
   function keep(parts) { return parts.map(function (p) { return p.replace(/ /g, "\u00a0"); }).join("\u00a0· "); }
   function itemMeta(it) {
     var parts = [trim1(it.cal) + " cal", trim1(it.pro) + " g protein"];
-    if (it.carb != null) parts.push(trim1(it.carb) + " g carbs", trim1(it.fat) + " g fat");
+    if (it.carb != null) parts.push(trim1(it.carb) + " g carbs");
+    if (it.fat != null) parts.push(trim1(it.fat) + " g fat");
     return keep(parts);
   }
 
@@ -179,12 +182,11 @@ window.App = (function () {
     f.className = "editform";
     f.noValidate = true;
     f.autocomplete = "off";
-    var macros = it.carb != null;
-    var field = function (id, label) { return '<label for="' + id + '">' + label + '<input id="' + id + '" class="num" type="text" inputmode="decimal"></label>'; };
+    var field = function (id, label, hint) { return '<label for="' + id + '">' + label + '<input id="' + id + '" class="num" type="text" inputmode="decimal" placeholder="' + (hint || "") + '"></label>'; };
     f.innerHTML =
       '<label for="eName">Item<input id="eName" type="text" maxlength="80"></label>' +
       '<div class="grid2">' + field("eCal", "Calories") + field("ePro", "Protein (g)") +
-      (macros ? field("eCarb", "Carbs (g)") + field("eFat", "Fat (g)") : "") + "</div>" +
+      field("eCarb", "Carbs (g)", "Optional") + field("eFat", "Fat (g)", "Optional") + "</div>" +
       '<p class="hint" id="eHint" role="status"></p>' +
       '<div class="editbtns"><button class="add" type="submit">Save</button>' +
       '<button class="cancel" type="button" id="eCancel">Cancel</button></div>';
@@ -193,12 +195,12 @@ window.App = (function () {
     q("eName").value = it.name || "";
     q("eCal").value = it.cal ? trim1(it.cal) : "";
     q("ePro").value = it.pro ? trim1(it.pro) : "";
-    if (macros) { q("eCarb").value = trim1(it.carb); q("eFat").value = trim1(it.fat); }
+    q("eCarb").value = it.carb != null ? trim1(it.carb) : "";
+    q("eFat").value = it.fat != null ? trim1(it.fat) : "";
     f.addEventListener("submit", function (ev) {
       ev.preventDefault();
-      var next = { id: it.id, name: q("eName").value.trim(), cal: num(q("eCal").value), pro: num(q("ePro").value) };
-      if (!next.cal && !next.pro) { q("eHint").textContent = "Enter calories or protein."; return; }
-      if (macros) { next.carb = num(q("eCarb").value); next.fat = num(q("eFat").value); }
+      var next = cleanItem({ id: it.id, name: q("eName").value.trim(), cal: q("eCal").value, pro: q("ePro").value, carb: optional(q("eCarb").value), fat: optional(q("eFat").value) });
+      if (!next) { q("eHint").textContent = "Enter calories or protein."; return; }
       days[sel] = (days[sel] || []).map(function (x) { return x.id === it.id ? next : x; });
       editingId = null;
       saveDays(); render();
@@ -330,8 +332,8 @@ window.App = (function () {
     var cal = num($("fCal").value), pro = num($("fPro").value);
     if (!cal && !pro) { $("hint").textContent = "Enter calories or protein."; return; }
     $("hint").textContent = "";
-    addItem({ name: $("fName").value.trim(), cal: cal, pro: pro });
-    $("fName").value = ""; $("fCal").value = ""; $("fPro").value = "";
+    addItem({ name: $("fName").value.trim(), cal: cal, pro: pro, carb: optional($("fCarb").value), fat: optional($("fFat").value) });
+    ["fName", "fCal", "fPro", "fCarb", "fFat"].forEach(function (id) { $(id).value = ""; });
     $("fName").focus();
   });
   $("fW").addEventListener("input", syncWBtn);
@@ -552,6 +554,14 @@ window.App = (function () {
       navigator.serviceWorker.register("sw.js").then(function (reg) {
         if (reg.active) reg.active.postMessage("refresh");
       }).catch(function () {});
+    });
+    /* iPhones resume a Home Screen app instead of launching it, so look for a new version then too */
+    var lastCheck = Date.now();
+    document.addEventListener("visibilitychange", function () {
+      var sw = navigator.serviceWorker.controller;
+      if (document.hidden || !sw || Date.now() - lastCheck < 30000) return;
+      lastCheck = Date.now();
+      sw.postMessage("refresh");
     });
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
   }
