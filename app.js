@@ -21,7 +21,7 @@ window.App = (function () {
   var isObj = function (v) { return v && typeof v === "object" && !Array.isArray(v); };
 
   /* ---------- storage ---------- */
-  var KEYS = { days: "daily-intake-v1", weights: "daily-weight-v1", foods: "my-foods-v1", goals: "goals-v1", plate: "plate-v1" };
+  var KEYS = { days: "daily-intake-v1", weights: "daily-weight-v1", foods: "my-foods-v1", goals: "goals-v1", plate: "plate-v1", theme: "theme-v1" };
   function read(key, fallback) {
     try { var v = JSON.parse(localStorage.getItem(key)); return v == null ? fallback : v; } catch (e) { return fallback; }
   }
@@ -431,6 +431,22 @@ window.App = (function () {
   $("gear").addEventListener("click", function () {
     showView($("viewSettings").hidden ? "settings" : lastTab, true);
   });
+
+  /* ---------- light and dark ---------- */
+  var phoneDark = window.matchMedia("(prefers-color-scheme: dark)");
+  function isDark() { return (document.documentElement.dataset.theme || (phoneDark.matches ? "dark" : "light")) === "dark"; }
+  function drawTheme() {
+    $("theme").classList.toggle("dark", isDark());
+    $("theme").setAttribute("aria-label", isDark() ? "Switch to light mode" : "Switch to dark mode");
+  }
+  $("theme").addEventListener("click", function () {
+    var next = isDark() ? "light" : "dark";
+    window.setTheme(next);
+    write(KEYS.theme, next);
+    drawTheme();
+  });
+  phoneDark.addEventListener("change", drawTheme);
+  drawTheme();
 
   /* ---------- settings ---------- */
   function renderSettings() {

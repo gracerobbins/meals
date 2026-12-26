@@ -17,12 +17,19 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --tabs-h: 46px;
 }
+/* the phone's setting decides until a choice is saved as data-theme; keep the two dark blocks the same */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #101715; --surface: #18221f; --fg: #e8efec; --muted: #9aaba5; --line: #2a3733;
     --accent: #4fc2ab; --accent-soft: #1b3a33; --accent-ink: #08140e; --protein: #f09a63; --danger: #ff8a80;
   }
 }
+:root[data-theme="dark"] {
+    --bg: #101715; --surface: #18221f; --fg: #e8efec; --muted: #9aaba5; --line: #2a3733;
+    --accent: #4fc2ab; --accent-soft: #1b3a33; --accent-ink: #08140e; --protein: #f09a63; --danger: #ff8a80;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--safe-top) + var(--tabs-h)); }
@@ -35,7 +42,10 @@ header { padding-block: 28px 16px; display: flex; gap: 12px; align-items: flex-s
 h1 { font-weight: 700; font-size: clamp(1.9rem, 6vw, 2.6rem); line-height: 1.05; margin: 0 0 8px; letter-spacing: -0.02em; }
 .sub { color: var(--muted); margin: 0; max-width: 60ch; }
 .sub.small { font-size: 0.8125rem; }
-.gear { flex: none; width: 44px; height: 44px; margin: -4px -8px 0 0; border: 0; background: none; border-radius: 50%; color: var(--muted); display: grid; place-items: center; }
+.tools { flex: none; display: flex; margin: -4px -8px 0 0; }
+.gear { flex: none; width: 44px; height: 44px; padding: 0; border: 0; background: none; border-radius: 50%; color: var(--muted); display: grid; place-items: center; }
+.gear .sun, .gear.dark .moon { display: none; }
+.gear.dark .sun { display: block; }
 .gear[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); }
 .link { background: none; border: 0; padding: 10px 0; min-height: 44px; margin-block: -6px; color: var(--accent); font-weight: 600; font-size: 0.9375rem; text-align: left; }
 .notice { display: flex; gap: 14px; align-items: center; justify-content: space-between; background: var(--accent-soft); border-radius: 6px; padding: 10px 14px; margin-bottom: 12px; font-size: 0.92rem; }

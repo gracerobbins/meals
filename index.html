@@ -11,6 +11,15 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#f3f5f4" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#101715" media="(prefers-color-scheme: dark)">
+<script>
+/* Light or dark, before anything is drawn. With no saved choice, the page matches the phone. */
+window.setTheme = function (t) {
+  if (t !== "light" && t !== "dark") return;
+  document.documentElement.dataset.theme = t;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.content = t === "dark" ? "#101715" : "#f3f5f4"; });
+};
+try { setTheme(JSON.parse(localStorage.getItem("theme-v1"))); } catch (e) {}
+</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png">
@@ -23,9 +32,15 @@
       <h1>Meal Planning</h1>
       <p class="sub">Log what you eat each day, work out your portions, and pick easy meals built around your calorie and protein goals.</p>
     </div>
+    <div class="tools">
+    <button class="gear" id="theme" type="button">
+      <svg class="moon" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg>
+      <svg class="sun" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v1.8M12 19.2V21M3 12h1.8M19.2 12H21M5.6 5.6l1.3 1.3M17.1 17.1l1.3 1.3M18.4 5.6l-1.3 1.3M6.9 17.1l-1.3 1.3"/></svg>
+    </button>
     <button class="gear" id="gear" type="button" aria-label="Settings">
       <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
     </button>
+    </div>
   </header>
 
   <div class="notice" id="installNote" hidden>
