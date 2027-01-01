@@ -137,7 +137,7 @@ input::placeholder { color: var(--muted); opacity: 0.7; }
 .found { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-s); }
 .found .row { padding: 6px 4px 6px 14px; }
 #phResult > label:last-of-type { padding-top: 14px; border-top: 1px solid var(--line); margin-top: 4px; }
-.secret { -webkit-text-security: disc; }
+.unseen { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }   /* names the key for the Passwords app */
 .sub a { color: var(--accent); font-weight: 600; }
 
 /* lists */

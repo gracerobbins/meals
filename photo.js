@@ -41,6 +41,33 @@
     }
   };
 
+  /* ---------- a second copy of the key ----------
+     An iPhone can lose localStorage, so the key is also kept in this browser's database. Whichever copy is missing is put back. */
+  function spare(mode, act) {
+    return new Promise(function (done, fail) {
+      var open = indexedDB.open("meal-planning", 1);
+      open.onupgradeneeded = function () { open.result.createObjectStore("kept"); };
+      open.onerror = function () { fail(open.error); };
+      open.onsuccess = function () {
+        var db = open.result, tx = db.transaction("kept", mode), req = act(tx.objectStore("kept"));
+        tx.oncomplete = function () { db.close(); done(req.result); };
+        tx.onabort = function () { db.close(); fail(tx.error); };
+      };
+    });
+  }
+  function keepSpare(key) { return spare("readwrite", function (s) { return s.put(key, KEY); }); }
+  function dropSpare() { return spare("readwrite", function (s) { return s.delete(KEY); }); }
+  function mend() {
+    var key = App.read(KEY, "");
+    if (key) return keepSpare(key);
+    return spare("readonly", function (s) { return s.get(KEY); }).then(function (kept) {
+      if (!kept || App.read(KEY, "")) return;
+      App.write(KEY, kept);
+      renderKey();
+      if (!photo && !$("phSettings").hidden) show("start");   // it was asking for the key
+    });
+  }
+
   /* ---------- talking to Claude ---------- */
   var loading = null;
   function library() {   // half a megabyte, so it loads only when it's needed
@@ -77,7 +104,7 @@
   function explain(e, lib) {
     var A = lib && lib.default;
     if (!A || e instanceof A.APIConnectionError) return { text: OFFLINE };
-    if (e instanceof A.AuthenticationError) return { text: "Claude didn’t accept your API key. Paste it again in Settings.", key: true };
+    if (e instanceof A.AuthenticationError) return { text: "Claude didn’t accept your API key (the one ending in " + App.read(KEY, "").slice(-4) + "). If it was deleted or has expired, save a new one in Settings.", key: true };
     if (e instanceof A.PermissionDeniedError || e instanceof A.NotFoundError) return { text: "Your API key can’t use the model this app needs (" + MODEL + "). Check the key’s access in the Claude Console.", key: true };
     if (e instanceof A.RateLimitError) return { text: "You’ve reached a usage limit on your Claude API account. Wait a minute, or check your spending limit in the Claude Console." };
     if (e instanceof A.APIError && e.status >= 500) return { text: "Claude is busy right now. Try again in a minute." };
@@ -133,7 +160,9 @@
   }
 
   function pick(input) {
-    if (!App.read(KEY, "")) { show("failed", "To read photos, the app needs a Claude API key. You only set it up once.", true); return; }
+    if (!App.read(KEY, "")) { show("failed", App.inSafari
+      ? "No Claude API key is saved in Safari. If you saved one in the Home Screen app, open that instead."
+      : "No Claude API key is saved in this app. A key saved in Safari doesn’t carry over, so add it here too.", true); return; }
     library().catch(function () {});   // start loading while the camera is open
     input.click();
   }
@@ -242,7 +271,8 @@
     $("kHint").className = "hint ok"; $("kHint").textContent = "Checking the key…";
     library().then(function (l) { lib = l; return connect(l, key).models.retrieve(MODEL); }).then(function () {
       if (App.write(KEY, key)) {
-        renderKey("The key works and is saved on this phone.");
+        keepSpare(key).catch(function () {});
+        renderKey(App.inSafari ? "The key works and is saved in Safari. The Home Screen app needs it saved there too." : "The key works and is saved in this app.");
         if (photo) show("failed", "Your key is saved. Try this photo again."); else show("start");
       }
       else renderKey("The key works, but this phone couldn’t save it.", true);
@@ -253,9 +283,13 @@
   });
   $("kRemove").addEventListener("click", function () {
     try { localStorage.removeItem(KEY); } catch (e) {}
-    renderKey("Key removed from this phone.");
+    renderKey();
+    dropSpare().then(function () { renderKey("Key removed."); }, function () {
+      renderKey("Key removed, but a second copy on this phone couldn’t be checked. To be safe, delete the key in the Claude Console too.", true);
+    });
   });
 
   renderKey();
   show("start");
+  mend().catch(function () {});   // no database: the first copy still works
 })();

@@ -258,15 +258,16 @@ try { setTheme(JSON.parse(localStorage.getItem("theme-v1"))); } catch (e) {}
         <p class="hint ok" id="gHint" role="status"></p>
       </form>
 
-      <form class="panel" id="keyForm" autocomplete="off" novalidate>
+      <form class="panel" id="keyForm" novalidate>
         <h2>Photo estimates</h2>
         <p class="sub">Photos are read by Claude, an AI from Anthropic. That needs your own Claude API key, and Anthropic bills you for each photo, usually a few cents.</p>
         <label for="kKey">Claude API key
-          <input id="kKey" class="secret" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+          <input id="kKey" type="password" autocomplete="current-password">
         </label>
+        <input class="unseen" type="text" autocomplete="username" value="Claude API key" readonly tabindex="-1" aria-hidden="true">
         <div class="editbtns"><button class="add" type="submit" id="kSave">Save key</button><button class="cancel" type="button" id="kRemove" hidden>Remove key</button></div>
         <p class="hint ok" id="kHint" role="status"></p>
-        <p class="sub small">Create a key in the <a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">Claude Console</a>, and set a low monthly spending limit there. The key stays on this phone and is left out of backups. Each photo is sent to Anthropic without its location, and this app doesn’t keep it.</p>
+        <p class="sub small">Create a key in the <a href="https://platform.claude.com/keys/api-keys" target="_blank" rel="noopener">Claude Console</a>, and set a low monthly spending limit there. The Console shows a key only once, so keep a copy in your iPhone’s Passwords app. This app keeps the key on this phone and leaves it out of backups. Each photo is sent to Anthropic without its location, and this app doesn’t keep it.</p>
       </form>
 
       <section class="panel">

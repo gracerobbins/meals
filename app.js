@@ -597,6 +597,7 @@ window.App = (function () {
     $: $, keep: keep, num: num, trim1: trim1, round1: round1, read: read, write: write, KEYS: KEYS, showView: showView,
     foods: function () { return foods; }, saveFood: saveFood,
     goals: function () { return goals; }, sum: sum, today: todayStr,
+    inSafari: ios && !installed,   // an iPhone browser tab, which shares no storage with the Home Screen app
     addItem: addItem, removeItem: removeItem, viewDay: goDay,
     onChange: function (fn) { changed.push(fn); }
   };

@@ -19,7 +19,9 @@ The tracker can estimate calories and macros from a photo. The phone sends the p
 1. Create a key at https://platform.claude.com/keys/api-keys. API use is billed separately from a Claude subscription. Set a low monthly spending limit.
 2. In the app, open Settings, paste the key under Photo estimates, and tap Save key.
 
-The key is stored only on the phone and is left out of backups. Never put it in this repository, which is public. The app removes the photo's location and doesn't keep the photo. Anthropic keeps API requests for 30 days for this model.
+Save it in the Home Screen app itself: Safari and the Home Screen app keep separate storage. Keep a copy of the key in the Passwords app, because the Console shows it only once and an iPhone can clear an app's storage.
+
+The app keeps the key only on the phone, in two places (localStorage and IndexedDB) so that one can restore the other, and leaves it out of backups. Never put it in this repository, which is public. The app removes the photo's location and doesn't keep the photo. Anthropic keeps API requests for 30 days for this model.
 
 The model, the instructions it gets and the photo size are at the top of `photo.js`. If the model declines a photo, Anthropic automatically tries another Claude model (`fallbacks`).
 
